@@ -1,4 +1,4 @@
-# Administration
+# Admin
 
 For administrators. Every change here is recorded in the audit log.
 

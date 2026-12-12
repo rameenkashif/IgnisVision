@@ -77,7 +77,7 @@ test('trainee completes a scenario, sees the comparison; training staff see the 
   });
   const staff = await sctx.newPage();
   await signIn(staff, 'trainer1');
-  await staff.locator('[data-nav=trainerResults]').click();
+  await staff.getByTestId('trainee-results').click();
   await expect(
     staff.getByTestId('trainee-summary').locator('tr[data-user=trainee1]'),
   ).toBeVisible();

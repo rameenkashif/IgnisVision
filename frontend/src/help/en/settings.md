@@ -8,4 +8,4 @@ Your personal preferences on this device.
 - **Getting-started tour → Replay tour:** show the walkthrough again.
 - **Change password:** at least 10 characters with letters and numbers.
 
-System-wide settings (thresholds, AI features) are under **Administration** and only administrators can change them.
+System-wide settings (thresholds, AI features) are under **Admin → More → System settings** and only administrators can change them.

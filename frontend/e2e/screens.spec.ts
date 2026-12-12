@@ -10,8 +10,9 @@ import { signIn } from './helpers';
 const ROLES = ['admin', 'commander1', 'responder1', 'trainee1', 'trainer1'] as const;
 const EXTRA: Record<string, string[]> = {
   admin: ['/admin/scenarios', '/admin/settings', '/admin/status', '/admin/audit', '/help/live'],
-  commander1: ['/help/capture'],
+  commander1: ['/help/capture', '/trainer/results'],
   trainee1: ['/help/trainer'],
+  trainer1: ['/trainer/results'],
 };
 const KEY_LIKE =
   /\b(?:common|nav|pages|live|capture|analysis|reports|team|trainer|admin|help|settings|errors|status|victims|alerts|kpi|dispatch)\.[a-z][A-Za-z_]*(?:\.[A-Za-z_]+)*\b/;

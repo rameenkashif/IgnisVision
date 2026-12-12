@@ -12,7 +12,7 @@ If you were given a temporary password you must choose a new one (at least 10 ch
 
 ## What you see depends on your role
 
-- **Incident Commander:** live monitoring, dispatch, team deployment, zone capture, thermal analysis, reports, training.
+- **Incident Commander:** dashboard, dispatch, team & zones, zone capture, thermal analysis, incident records, training.
 - **Field Responder:** zone capture with the phone camera, thermal analysis, your own assignment, training.
 - **Administrator:** users, training scenarios, system settings, system status and the audit log; live screens are read-only.
 - **Training Staff:** the simulator and every trainee's results.

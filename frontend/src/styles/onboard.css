@@ -131,11 +131,9 @@
   margin-block-end: 16px;
 }
 .onboard-form label {
-  font-size: 10.5px;
-  color: rgba(255, 255, 255, 0.5);
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.75);
   display: block;
   margin-block-end: 6px;
 }

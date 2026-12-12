@@ -5,39 +5,29 @@ import { navKeys, signIn } from './helpers';
 const EXPECTED: Record<string, { nav: string[]; home: string; label: { en: string; ur: string } }> =
   {
     admin: {
-      nav: ['live', 'reports', 'team', 'trainerResults', 'admin', 'settings', 'help'],
+      nav: ['live', 'team', 'reports', 'trainerResults', 'admin', 'settings'],
       home: '/live',
-      label: { en: 'Administration', ur: 'انتظامیہ' },
+      label: { en: 'Admin', ur: 'انتظامیہ' },
     },
     commander1: {
-      nav: [
-        'live',
-        'capture',
-        'analysis',
-        'reports',
-        'team',
-        'trainer',
-        'trainerResults',
-        'settings',
-        'help',
-      ],
+      nav: ['live', 'team', 'capture', 'analysis', 'reports', 'trainer', 'settings'],
       home: '/live',
-      label: { en: 'Live monitoring', ur: 'براہِ راست نگرانی' },
+      label: { en: 'Dashboard', ur: 'ڈیش بورڈ' },
     },
     responder1: {
-      nav: ['capture', 'analysis', 'team', 'trainer', 'settings', 'help'],
+      nav: ['team', 'capture', 'analysis', 'trainer', 'settings'],
       home: '/capture',
       label: { en: 'Zone capture', ur: 'زون کیپچر' },
     },
     trainee1: {
-      nav: ['trainer', 'settings', 'help'],
+      nav: ['trainer', 'settings'],
       home: '/trainer',
-      label: { en: 'Training simulator', ur: 'تربیتی سمیولیٹر' },
+      label: { en: 'Training', ur: 'تربیت' },
     },
     trainer1: {
-      nav: ['trainer', 'trainerResults', 'settings', 'help'],
+      nav: ['trainer', 'settings'],
       home: '/trainer',
-      label: { en: 'Training simulator', ur: 'تربیتی سمیولیٹر' },
+      label: { en: 'Training', ur: 'تربیت' },
     },
   };
 

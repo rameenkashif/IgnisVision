@@ -45,9 +45,7 @@ test('commander dispatches, activates, reassigns and closes; admin sees it all l
   await cmd.getByTestId('go-live').click();
   await expect(cmd.getByTestId('live-active')).toBeVisible();
   await expect(admin.getByTestId('live-active')).toBeVisible({ timeout: 10_000 });
-  await expect(admin.getByTestId('kpi-strip')).toContainText('Unclassified');
   await expect(admin.locator('[data-zone="F1-Z2"]')).toHaveAttribute('data-status', 'unclassified');
-  await expect(admin.getByTestId('evac-bar')).toContainText('Not enough analysed zones');
   await cmd.screenshot({ path: 'test-results/live-active-en.png', fullPage: true });
 
   // 4. Reassign on the team page → admin's live map follows

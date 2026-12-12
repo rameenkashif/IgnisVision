@@ -1,4 +1,4 @@
-# Team deployment
+# Team & zones
 
 Commanders assign responders to zones and move them during an incident. Responders see only their own assignment; administrators can view.
 

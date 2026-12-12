@@ -12,8 +12,6 @@ import {
 } from '../../api/incidents';
 import type { AlertOut, IncidentDetail, ZoneOut } from '../../api/types';
 import { AlertFeed } from '../../components/AlertFeed';
-import { Donut, EvacBar } from '../../components/Charts';
-import { KpiStrip } from '../../components/KpiStrip';
 import { VictimList } from '../../components/VictimList';
 import { useUpdateVictim, useVictims } from '../../api/thermal';
 import { ConfirmDialog } from '../../components/Modal';
@@ -30,7 +28,6 @@ import { useUi } from '../../stores/ui';
 import { useIncidentStream, useStationStream } from '../../ws/hooks';
 import { DispatchModal } from './DispatchModal';
 import { RgbPanel } from './RgbPanel';
-import { ThermalPanel } from './ThermalPanel';
 import { ZoneDrawer } from './ZoneDrawer';
 
 /** Speak newly arriving critical alerts on the commander dashboard (HANDOFF §8.4). */
@@ -292,67 +289,56 @@ function LiveView({
         </div>
       </div>
 
-      <KpiStrip incident={incident} />
-
-      <div className="live-grid">
-        <ThermalPanel incidentId={incident.id} />
-        <RgbPanel zones={incident.zones} />
-        <div className="panel">
-          <div className="panel-head">
-            <h2>{t('live.structuralMap')}</h2>
-            <span className="meta">{t('live.liveFusion')}</span>
-          </div>
-          <div className="panel-body">
-            <ZoneLegend />
-            <ZoneGrid zones={incident.zones} onSelect={openZone} selectedId={zoneId} />
-          </div>
-        </div>
-        <div className="panel">
-          <div className="panel-head">
-            <h2>{t('live.alerts')}</h2>
-            <span className="meta">{alerts.data?.total ?? 0}</span>
-          </div>
-          <div className="panel-body">
-            <AlertFeed
-              alerts={items}
-              onSelect={onAlert}
-              canAck={canAct}
-              onAck={(a) => ack.mutate(a.id)}
-            />
-          </div>
-        </div>
+      <div className="incident-line" data-testid="incident-line">
+        <span className="code" dir="ltr">
+          {incident.code}
+        </span>
+        <span>{incident.address}</span>
       </div>
 
-      <div className="bottom-grid">
-        <div className="panel">
-          <div className="panel-head">
-            <h2>{t('live.humans')}</h2>
-            <span className="meta">{incident.kpis.victims_detected}</span>
+      {/* SRS §3.1.1: zone map, alerts and the ranked victim list, plus the latest zone frame. */}
+      <div className="dash-grid">
+        <div className="dash-col">
+          <div className="panel">
+            <div className="panel-head">
+              <h2>{t('live.structuralMap')}</h2>
+            </div>
+            <div className="panel-body">
+              <ZoneLegend />
+              <ZoneGrid zones={incident.zones} onSelect={openZone} selectedId={zoneId} />
+            </div>
           </div>
-          <div className="panel-body">
-            <VictimList
-              victims={victims.data ?? []}
-              onStatus={
-                canAct ? (v, status) => updateVictim.mutate({ id: v.id, status }) : undefined
-              }
-              onSelect={(v) => v.zone_id && setZoneId(v.zone_id)}
-            />
-          </div>
+          <RgbPanel zones={incident.zones} />
         </div>
-        <div className="panel">
-          <div className="panel-head">
-            <h2>{t('live.zoneClassification')}</h2>
+        <div className="dash-col">
+          <div className="panel">
+            <div className="panel-head">
+              <h2>{t('live.alerts')}</h2>
+              <span className="meta">{alerts.data?.total ?? 0}</span>
+            </div>
+            <div className="panel-body">
+              <AlertFeed
+                alerts={items}
+                onSelect={onAlert}
+                canAck={canAct}
+                onAck={(a) => ack.mutate(a.id)}
+              />
+            </div>
           </div>
-          <div className="panel-body">
-            <Donut kpis={incident.kpis} />
-          </div>
-        </div>
-        <div className="panel">
-          <div className="panel-head">
-            <h2>{t('live.safetyThreshold')}</h2>
-          </div>
-          <div className="panel-body">
-            <EvacBar kpis={incident.kpis} />
+          <div className="panel">
+            <div className="panel-head">
+              <h2>{t('live.humans')}</h2>
+              <span className="meta">{incident.kpis.victims_detected}</span>
+            </div>
+            <div className="panel-body">
+              <VictimList
+                victims={victims.data ?? []}
+                onStatus={
+                  canAct ? (v, status) => updateVictim.mutate({ id: v.id, status }) : undefined
+                }
+                onSelect={(v) => v.zone_id && setZoneId(v.zone_id)}
+              />
+            </div>
           </div>
         </div>
       </div>

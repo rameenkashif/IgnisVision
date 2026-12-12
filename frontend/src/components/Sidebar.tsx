@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useLocation } from 'react-router-dom';
-import { GROUPS, initials, navFor } from '../lib/nav';
+import { initials, navFor } from '../lib/nav';
 import { signOut } from '../lib/session';
 import { useAuth } from '../stores/auth';
 import { useUi } from '../stores/ui';
@@ -41,30 +41,21 @@ export function Sidebar() {
           </button>
         </div>
         <nav className="side-nav" data-testid="side-nav">
-          {GROUPS.map((group) => {
-            const groupItems = items.filter((i) => i.group === group);
-            if (!groupItems.length) return null;
-            return (
-              <div key={group} role="group" aria-label={t(`nav.groups.${group}`)}>
-                <div className="side-group-label">{t(`nav.groups.${group}`)}</div>
-                {groupItems.map((item) => (
-                  <NavLink
-                    key={item.key}
-                    to={item.path}
-                    end={item.path === '/trainer'}
-                    className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
-                    title={sidebarCollapsed ? t(`nav.${item.key}`) : undefined}
-                    data-nav={item.key}
-                  >
-                    <span className="ic" aria-hidden="true">
-                      {item.icon}
-                    </span>
-                    <span className="lbl">{t(`nav.${item.key}`)}</span>
-                  </NavLink>
-                ))}
-              </div>
-            );
-          })}
+          {items.map((item) => (
+            <NavLink
+              key={item.key}
+              to={item.path}
+              end={item.path === '/trainer'}
+              className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
+              title={sidebarCollapsed ? t(`nav.${item.key}`) : undefined}
+              data-nav={item.key}
+            >
+              <span className="ic" aria-hidden="true">
+                {item.icon}
+              </span>
+              <span className="lbl">{t(`nav.${item.key}`)}</span>
+            </NavLink>
+          ))}
         </nav>
         <div className="side-foot">
           <div className="avatar" aria-hidden="true">
@@ -74,6 +65,15 @@ export function Sidebar() {
             <div className="name">{user.full_name}</div>
             <div className="role">{t(`roles.${user.role}`)}</div>
           </div>
+          <NavLink
+            to="/settings"
+            className={({ isActive }) => `side-settings${isActive ? ' active' : ''}`}
+            title={t('nav.settings')}
+            aria-label={t('nav.settings')}
+            data-nav="settings"
+          >
+            <span aria-hidden="true">⚙</span>
+          </NavLink>
           <button
             type="button"
             className="signout"

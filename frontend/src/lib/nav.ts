@@ -6,8 +6,8 @@ export type NavItem = {
   key: string; // i18n: nav.<key>, pages.<key>, help.topics.<help>
   path: string;
   icon: string;
-  group: 'operations' | 'training' | 'system';
-  roles: readonly Role[];
+  roles: readonly Role[]; // who may open it (HANDOFF §6)
+  menu?: readonly Role[]; // who sees it in the sidebar; default: everyone in `roles`
 };
 
 const ALL: readonly Role[] = [
@@ -18,66 +18,47 @@ const ALL: readonly Role[] = [
   'training_staff',
 ];
 
-/** Navigation by role — mirrors the access matrix in HANDOFF §6 (enforced again server-side). */
+/** Navigation by role — mirrors the access matrix in HANDOFF §6 (enforced again server-side).
+ * Kept short (SRS §3.1.2): Settings sits by the user's name and Help is the ? button on every
+ * screen, so neither takes a sidebar slot. */
 export const NAV: readonly NavItem[] = [
-  {
-    key: 'live',
-    path: '/live',
-    icon: '◉',
-    group: 'operations',
-    roles: ['incident_commander', 'admin'],
-  },
-  {
-    key: 'capture',
-    path: '/capture',
-    icon: '●',
-    group: 'operations',
-    roles: ['incident_commander', 'field_responder'],
-  },
-  {
-    key: 'analysis',
-    path: '/analysis',
-    icon: '✎',
-    group: 'operations',
-    roles: ['incident_commander', 'field_responder'],
-  },
-  {
-    key: 'reports',
-    path: '/reports',
-    icon: '☰',
-    group: 'operations',
-    roles: ['incident_commander', 'admin'],
-  },
+  { key: 'live', path: '/live', icon: '◉', roles: ['incident_commander', 'admin'] },
   {
     key: 'team',
     path: '/team',
     icon: '☉',
-    group: 'operations',
     roles: ['incident_commander', 'admin', 'field_responder'],
   },
+  { key: 'capture', path: '/capture', icon: '●', roles: ['incident_commander', 'field_responder'] },
+  {
+    key: 'analysis',
+    path: '/analysis',
+    icon: '✎',
+    roles: ['incident_commander', 'field_responder'],
+  },
+  { key: 'reports', path: '/reports', icon: '☰', roles: ['incident_commander', 'admin'] },
   {
     key: 'trainer',
     path: '/trainer',
     icon: '▶',
-    group: 'training',
     roles: ['incident_commander', 'field_responder', 'trainee', 'training_staff'],
   },
   {
+    // Reached from the Training page; only admins (who have no Training page) get a menu entry.
     key: 'trainerResults',
     path: '/trainer/results',
     icon: '▤',
-    group: 'training',
     roles: ['admin', 'incident_commander', 'training_staff'],
+    menu: ['admin'],
   },
-  { key: 'admin', path: '/admin', icon: '◈', group: 'system', roles: ['admin'] },
-  { key: 'settings', path: '/settings', icon: '⚙', group: 'system', roles: ALL },
-  { key: 'help', path: '/help', icon: '?', group: 'system', roles: ALL },
+  { key: 'admin', path: '/admin', icon: '◈', roles: ['admin'] },
+  { key: 'settings', path: '/settings', icon: '⚙', roles: ALL, menu: [] },
+  { key: 'help', path: '/help', icon: '?', roles: ALL, menu: [] },
 ];
 
-export const GROUPS = ['operations', 'training', 'system'] as const;
-
+/** Sidebar entries for a role. */
 export function navFor(role: Role): NavItem[] {
-  return NAV.filter((i) => i.roles.includes(role));
+  return NAV.filter((i) => (i.menu ?? i.roles).includes(role));
 }
 
 export function canAccess(role: Role, key: string): boolean {

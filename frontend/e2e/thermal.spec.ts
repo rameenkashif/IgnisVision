@@ -32,15 +32,12 @@ test('thermal video → ranked victims; mobile sync adds mobile victims once', a
   await page.screenshot({ path: 'test-results/analysis-video.png', fullPage: true });
 
   // Dashboard (back through the menu, not a reload: it was open before the upload and must
-  // not show its cached "no analysis yet"): ranked list, critical first, KPI and thermal panel
+  // not show its cached "no analysis yet"): ranked list, critical first (no live thermal on the dashboard, SRS §3.1.1)
   await page.locator('[data-nav=live]').click();
   const list = page.getByTestId('victim-list');
   await expect(list.locator('li')).toHaveCount(2);
   await expect(list.locator('li').first()).toHaveAttribute('data-band', 'critical');
   await expect(list.locator('li').first()).toContainText('Lying');
-  await expect(page.getByTestId('kpi-strip')).toContainText('2');
-  await expect(page.getByTestId('thermal-panel').locator('img')).toBeVisible();
-  await expect(page.getByTestId('thermal-panel').locator('rect')).toHaveCount(2);
   await expect(page.getByTestId('alert-feed')).toContainText('Critical-priority person detected');
 
   // Mobile sync (the Flutter app's contract), posted twice → one set of victims

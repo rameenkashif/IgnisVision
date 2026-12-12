@@ -1,4 +1,4 @@
-# Simulation trainer
+# Training
 
 Practise classifying zones and postures on incident media, then compare your answers with the correct answers and with the model.
 

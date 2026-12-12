@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAttempts, useScenarios } from '../../api/training';
 import { PageHeader } from '../../components/PageHeader';
 import { formatDateTime } from '../../lib/format';
+import { canAccess } from '../../lib/nav';
 import { useAuth } from '../../stores/auth';
 import { pct, pick } from './util';
 
@@ -15,7 +16,16 @@ export function TrainerPage() {
 
   return (
     <>
-      <PageHeader page="trainer" />
+      <PageHeader
+        page="trainer"
+        actions={
+          canAccess(me.role, 'trainerResults') && (
+            <Link className="btn" to="/trainer/results" data-testid="trainee-results">
+              {t('nav.trainerResults')}
+            </Link>
+          )
+        }
+      />
       {scenarios.data && scenarios.data.length === 0 && (
         <div className="empty-state">
           <p>{t('trainer.noScenarios')}</p>

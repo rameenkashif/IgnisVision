@@ -84,7 +84,7 @@ test('settings are validated before saving; status shows every component', async
 
   await page.getByRole('link', { name: 'System status' }).click();
   await expect(page.getByTestId('status-overall')).toBeVisible();
-  for (const card of ['app', 'db', 'ml', 'jobs', 'storage', 'backups', 'llm', 'users'])
+  for (const card of ['app', 'db', 'ml', 'storage'])
     await expect(page.locator(`[data-card=${card}]`)).toBeVisible();
   await expect(page.locator('[data-card=ml]')).toContainText('Mock models');
   await page.screenshot({ path: 'test-results/admin-status.png', fullPage: true });

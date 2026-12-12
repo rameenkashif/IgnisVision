@@ -1,4 +1,4 @@
-# Incident reports
+# Incident records
 
 Every closed incident has a report. Commanders and administrators can open them.
 

@@ -5,7 +5,6 @@ export function PageHeader({ page, actions }: { page: string; actions?: ReactNod
   const { t } = useTranslation();
   return (
     <>
-      <div className="crumbs">{t(`pages.${page}.crumbs`)}</div>
       <div className="page-title-row">
         <div>
           <h1>{t(`pages.${page}.title`)}</h1>
