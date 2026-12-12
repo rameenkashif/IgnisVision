@@ -42,6 +42,9 @@ export function useThermalUploads(incidentId: string | undefined, enabled = true
         }),
       ),
     enabled: !!incidentId && enabled,
+    // Analyses can finish while the dashboard is closed (its live channel only invalidates
+    // this while open), so never show a cached list when a screen mounts.
+    refetchOnMount: 'always',
   });
 }
 

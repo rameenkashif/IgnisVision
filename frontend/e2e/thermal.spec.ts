@@ -31,8 +31,9 @@ test('thermal video → ranked victims; mobile sync adds mobile victims once', a
   });
   await page.screenshot({ path: 'test-results/analysis-video.png', fullPage: true });
 
-  // Dashboard: ranked list, critical first, KPI and thermal panel
-  await page.goto(`/live?incident=${inc.id}`);
+  // Dashboard (back through the menu, not a reload: it was open before the upload and must
+  // not show its cached "no analysis yet"): ranked list, critical first, KPI and thermal panel
+  await page.locator('[data-nav=live]').click();
   const list = page.getByTestId('victim-list');
   await expect(list.locator('li')).toHaveCount(2);
   await expect(list.locator('li').first()).toHaveAttribute('data-band', 'critical');

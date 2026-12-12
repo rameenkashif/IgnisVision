@@ -183,6 +183,20 @@ async def load_detail(db: AsyncSession, inc: Incident) -> IncidentDetail:
     if assessment_ids:
         rows = await db.execute(select(ZoneAssessment).where(ZoneAssessment.id.in_(assessment_ids)))
         assessments = {a.id: a for a in rows.scalars()}
+    # Capture stores an image only every few seconds or on a status change, so the latest
+    # assessment often has none: show each zone's most recent stored frame instead.
+    framed = {}
+    if zones:
+        rows = await db.execute(
+            select(ZoneAssessment)
+            .where(
+                ZoneAssessment.zone_id.in_([z.id for z in zones]),
+                ZoneAssessment.media_id.is_not(None),
+            )
+            .order_by(ZoneAssessment.zone_id, ZoneAssessment.created_at.desc())
+            .distinct(ZoneAssessment.zone_id)
+        )
+        framed = {a.zone_id: a for a in rows.scalars()}
 
     assignments = await assignments_for(db, inc.id)
     by_zone: dict[uuid.UUID, list[UserRef]] = defaultdict(list)
@@ -225,8 +239,8 @@ async def load_detail(db: AsyncSession, inc: Incident) -> IncidentDetail:
                 risk_score=a.risk_score if a else None,
                 confidence=a.confidence if a else None,
                 assessment_id=z.current_assessment_id,
-                frame_url=media_url(a.media_id) if a else None,
-                overlay_url=media_url(a.overlay_media_id) if a else None,
+                frame_url=media_url(f.media_id) if (f := framed.get(z.id)) else None,
+                overlay_url=media_url(f.overlay_media_id) if f else None,
                 reasons=a.reasons if a else [],
                 assignees=by_zone.get(z.id, []),
                 victim_count=victim_counts.get(z.id, 0),

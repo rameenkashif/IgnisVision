@@ -74,6 +74,10 @@ test('phone capture drives the commander map; rapid change is alerted and spoken
   await cmd.screenshot({ path: 'test-results/capture-commander.png', fullPage: true });
   await phone.getByTestId('capture-toggle').click();
   await expect(phone.getByTestId('cam-indicator')).toContainText('Camera off');
+  // After the status settles most frames are not stored; the zone keeps its last stored frame.
+  await cmd.locator('[data-nav=team]').click();
+  await cmd.locator('[data-nav=live]').click();
+  await expect(cmd.getByTestId('rgb-panel').locator('img').first()).toBeVisible();
   console.log(`first zone update after start: ${firstUpdateMs} ms`);
 
   await cmdCtx.close();

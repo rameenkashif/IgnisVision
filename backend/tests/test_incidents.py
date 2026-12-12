@@ -246,3 +246,43 @@ async def test_alerts_list_and_ack(client, as_role, create_incident):
         f"/api/v1/incidents/{inc['id']}/alerts", params={"unacknowledged": True}, headers=h
     )
     assert r.json()["total"] == 0
+
+
+async def test_zone_keeps_its_last_stored_frame(client, as_role, create_incident):
+    """Capture stores an image only every few seconds or on a change; a newer assessment
+    without one must not blank the dashboard's zone frame."""
+    from app.services.media import store_media
+
+    _, h = await as_role("incident_commander")
+    inc = await create_incident(h)
+    zid = inc["zones"][0]["id"]
+    async with SessionLocal() as db:
+        frame = await store_media(
+            db, key=f"incidents/{inc['id']}/f.jpg", data=b"jpg", kind="rgb_frame",
+            mime="image/jpeg", source="capture", incident_id=inc["id"],
+        )  # fmt: skip
+        with_image = ZoneAssessment(
+            zone_id=zid, status="unsafe", risk_score=0.8, confidence=0.8, analysable=True,
+            reasons=[], model_versions={}, media_id=frame.id,
+            created_at=datetime.now(UTC) - timedelta(seconds=5),
+        )  # fmt: skip
+        db.add(with_image)
+        await db.flush()
+        latest = ZoneAssessment(
+            zone_id=zid, status="unsafe", risk_score=0.8, confidence=0.8, analysable=True,
+            reasons=[], model_versions={},
+        )  # fmt: skip
+        db.add(latest)
+        await db.flush()
+        await db.execute(
+            update(Zone).where(Zone.id == zid).values(
+                current_status="unsafe", current_assessment_id=latest.id,
+                status_updated_at=datetime.now(UTC))
+        )  # fmt: skip
+        await db.commit()
+    d = (await client.get(f"/api/v1/incidents/{inc['id']}", headers=h)).json()
+    zone = next(z for z in d["zones"] if z["id"] == zid)
+    assert zone["assessment_id"] == str(latest.id)
+    assert zone["frame_url"] and str(frame.id) in zone["frame_url"]
+    others = [z for z in d["zones"] if z["id"] != zid]
+    assert all(z["frame_url"] is None for z in others)
